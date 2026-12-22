@@ -102,11 +102,24 @@ button:focus-visible{outline:3px solid var(--sun)}
 #chutes button:active{filter:brightness(1.5);transform:scale(.93)}
 .cine #chutes,.pen #chutes,.penc #chutes{display:none}#jogo:has(#menu:not([style*=none])) #chutes{visibility:hidden}
 </style>
+<style>
+#jogo:not(.mais) #dribles,#jogo:not(.mais) #chutes{display:none}
+#maisb{position:absolute;left:112px;top:6px;background:#7b3cf0dd;color:#fff;border:1px solid #fff9;border-radius:8px;padding:6px 10px;font:900 11px Nunito,sans-serif}
+#jogo #dribles{top:44px;bottom:auto}#jogo #chutes{top:44px;bottom:auto}
+.cine #maisb,.pen #maisb,.penc #maisb{display:none}
+#bts{width:210px;height:155px;bottom:10px}
+#bts #bc{right:0;bottom:0;width:84px;height:84px}
+#bts #bp{right:92px;bottom:0}
+#bts #br{right:4px;bottom:92px;width:62px;height:62px}
+#bts #be{right:76px;bottom:70px}
+#bts #bx{right:150px;bottom:56px}
+</style>
 <div id="jogo">
 <canvas id="c3"></canvas><canvas id="hud"></canvas>
 <div id="placar"><span class="a" id="na">FLA</span><span><b id="ga">0</b></span><span id="tempo">3:00</span><span><b id="gb">0</b></span><span class="b" id="nb">PAL</span></div>
 <div id="dribles"><button data-d="pedalada">PEDALADA</button><button data-d="caneta">CANETA</button><button data-d="chapeu">CHAPÉU</button><button data-d="corte">CORTE</button><button data-d="elastico">ELÁSTICO</button><button data-d="roleta">ROLETA</button><button data-d="lambreta">LAMBRETA</button><button data-d="vaca">DA VACA</button><button data-d="puxada">PUXADA</button></div>
 <div id="chutes"><button data-c="chapa">CHAPA</button><button data-c="bica">BICA</button><button data-c="cavadinha">CAVADINHA</button><button data-c="trivela">TRIVELA</button><button data-c="calcanhar">CALCANHAR</button></div>
+<button id="maisb" onclick="this.parentNode.classList.toggle('mais')">DRIBLES</button>
 <button id="cam">CÂMERA: TV</button>
 <div id="joy"><div id="pino"></div></div>
 <div id="bts"><button class="bt" id="bx">DESPER&shy;TAR</button><button class="bt" id="be">ENFIADA</button><button class="bt" id="br">CORRER</button><button class="bt" id="bp">PASSE</button><button class="bt" id="bc">CHUTE</button></div>
@@ -313,7 +326,7 @@ let ac;function som(f,d,t='square',v=.06,f2){if(!ac)return;const o=ac.createOsci
 /* ===== narrador ===== */
 const vozes=window.speechSynthesis;let falando=false,voz=0;
 let falaT=0,falaNome=0,torc=0,dona=null;
-function narra(t,grito){if(!vozes)return;try{vozes.cancel();const u=new SpeechSynthesisUtterance(t),id=++voz;u.lang='pt-BR';u.volume=1;u.rate=grito?1.2:1.08;u.pitch=grito?1.6:1.05;const v=vozes.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang))||vozes.getVoices().find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;falando=true;falaT=performance.now();u.onend=u.onerror=()=>{if(id==voz)falando=false};vozes.speak(u)}catch(e){falando=false}}
+function narra(t,grito){return;try{vozes.cancel();const u=new SpeechSynthesisUtterance(t),id=++voz;u.lang='pt-BR';u.volume=1;u.rate=grito?1.2:1.08;u.pitch=grito?1.6:1.05;const v=vozes.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang))||vozes.getVoices().find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;falando=true;falaT=performance.now();u.onend=u.onerror=()=>{if(id==voz)falando=false};vozes.speak(u)}catch(e){falando=false}}
 const sobre=p=>p.nome.split(' ').pop();
 /* torcida: ruído contínuo que cresce nos lances */
 let multidao;
@@ -868,4 +881,7 @@ abre.onclick=()=>{tela.hidden=false;liga();desenha()};
 })();
 </script>
 
+<script>
+document.addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})},true);
+</script>
 </html>
