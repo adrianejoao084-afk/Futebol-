@@ -331,7 +331,7 @@ if(b.super>0)for(let i=1;i<9;i++)draw(ESF,Sc(T(I(),x-b.vx/U*i*.018,y,z-b.vy/U*i*
 /* ===== som ===== */
 let ac;function som(f,d,t='square',v=.06,f2){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+d)}
 /* ===== narrador ===== */
-const vozes=window.speechSynthesis;let falando=false,voz=0;
+const vozes=null;let falando=false,voz=0;
 let falaT=0,falaNome=0,torc=0,dona=null;
 function narra(t,grito){if(!vozes)return;try{vozes.cancel();const u=new SpeechSynthesisUtterance(t),id=++voz;u.lang='pt-BR';u.volume=1;u.rate=grito?1.2:1.08;u.pitch=grito?1.6:1.05;const v=vozes.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang))||vozes.getVoices().find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;falando=true;falaT=performance.now();u.onend=u.onerror=()=>{if(id==voz)falando=false};vozes.speak(u)}catch(e){falando=false}}
 const sobre=p=>p.nome.split(' ').pop();
@@ -732,4 +732,27 @@ $('psalva').onclick=()=>{const pos=+$('ppos').value,a=conta.criado;if(a&&conta.t
 conta.criado={nome:$('pnome').value.trim()||'Craque',pos,cabelo:$('pcabelo').value,pele:$('ppele').value,base:BASES[pos],xp:a?a.xp:0};registraCriado();conta.time[pos]=IND;salvar();atualizaTime();criaP.hidden=true;mostraLoja()};
 </script>
 
+<script>
+/* ===== apito e efeitos de futebol ===== */
+(()=>{
+function ruido(dur,freq,vol,q=1,ini=0,sobe=.005){if(!ac)return;const n=Math.ceil(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+ini;src.buffer=b;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
+g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+sobe);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(f).connect(g).connect(ac.destination);src.start(t)}
+/* apito com trinado, como o de juiz */
+function apito(dur,ini=0){if(!ac)return;const t=ac.currentTime+ini,g=ac.createGain(),lfo=ac.createOscillator(),amp=ac.createGain();
+lfo.frequency.value=38;amp.gain.value=110;lfo.connect(amp);
+g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.09,t+.02);g.gain.setValueAtTime(.09,t+dur-.05);g.gain.exponentialRampToValueAtTime(.001,t+dur);g.connect(ac.destination);
+for(const f of[2350,2480]){const o=ac.createOscillator();o.type='triangle';o.frequency.value=f;amp.connect(o.frequency);o.connect(g);o.start(t);o.stop(t+dur)}
+lfo.start(t);lfo.stop(t+dur);ruido(dur,2900,.03,4,ini,.02)}
+const som0=som;som=function(f,d,...r){if(f==2100||f==2300){if(d>=.7){apito(.25);apito(.25,.38);apito(.9,.76)}else if(d>=.45){apito(.18);apito(.5,.27)}else apito(Math.max(.22,d));return}som0(f,d,...r);
+if(f==900&&d==.12){ruido(.08,1800,.25,6);ruido(1.2,500,.25,1,.05,.25)}/* trave */
+if(f==90)ruido(.06,350,.12,2)/* quique */};
+const chute0=chutar;chutar=function(p,pow,...r){chute0(p,pow,...r);ruido(.12,220,.5,1.5);ruido(.05,1500,.15,1)};
+const toca0=tocar;tocar=function(p,q,...r){toca0(p,q,...r);if(q)ruido(.07,400,.25,2)};
+const pen0=chutaPenalti;chutaPenalti=function(...a){pen0(...a);ruido(.12,220,.5,1.5)};
+const gol0=gol;gol=function(t){gol0(t);apito(.7,.15);ruido(3,900,.3,.5,0,.4);for(let i=0;i<3;i++)som0(233,.45,'sawtooth',.05,233)};
+const rede0=bateRede;bateRede=function(...a){rede0(...a);ruido(.35,3500,.12,.8)};
+const falaO=fala;fala=function(t){falaO(t);if(t=='DEFESAÇA!')ruido(1.3,600,.3,1,0,.2)};
+})();
+</script>
 </html>
