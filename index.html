@@ -840,12 +840,30 @@ if(avisoT>0){avisoT-=dt;texto(aviso,VW/2,VH*.27,Math.min(40,VW/11),'#38f5ff')}
 
 const s=Math.ceil(tempo);if(s!==sVisto){sVisto=s;$('tempo').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
 let sVisto;
+/* ===== cabine de narração ===== */
+let tCabine;
+function cabine(){if(!tCabine)tCabine=textura(512,128,g=>{g.fillStyle='#10183f';g.fillRect(0,0,512,128);g.strokeStyle='#ffd23f';g.lineWidth=10;g.strokeRect(6,6,500,116);g.fillStyle='#ffffff';g.font='bold 70px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('NARRAÇÃO',256,68)});
+const z=-HZ-3.4,y=3.4,bloco_=(x,yy,zz,sx,sy,sz,c)=>draw(CUBO,Sc(T(I(),x,yy,zz),sx,sy,sz),c,.025);
+for(const x of[-2.5,2.5])bloco_(x,y/2,z,.2,y,.2,'#1b2450');
+bloco_(0,y,z,5.6,.18,1.5,'#2a3668');bloco_(0,y+1.25,z-.7,5.6,2.4,.12,'#16205a');
+for(const x of[-2.75,2.75])bloco_(x,y+1.25,z,.14,2.4,1.5,'#2a3668');
+bloco_(0,y+2.55,z+.05,5.9,.22,1.8,'#d91f2e');plano(0,y+3.05,z+.6,3.2,.75,0,tCabine);
+const olha=clamp((ball.x-W/2)/(W/2),-1,1)*.6,gol=!!msg;
+[['#f4c49c','#2b1d14','#d91f2e'],['#8d5a3b','#111118','#1c8a4a']].forEach(([pele,cabelo,roupa],i)=>{const l=i?1:-1,pulo=gol?Math.abs(Math.sin(now/120+i))*.18:Math.sin(now/500+i*2)*.015,B=T(I(),l*1.25,y+.55+pulo,z-.05);
+draw(TRONCO,Sc(T(B,0,.05,0),.42,.6,.26),roupa,.025);
+const C=RY(T(B,0,.98,0),olha),p_=(mm,px,py,pz,sx,sy,sz,c,b=0)=>draw(mm,Sc(T(C,px,py,pz),sx,sy,sz),c,b);
+p_(ESF,0,0,0,.34,.36,.32,pele,.025);p_(ESF,0,.17,-.04,.37,.27,.35,cabelo,.02);
+for(const e of[-1,1]){p_(ESF,e*.12,0,.3,.045,.065,.025,'#10101c');p_(ESF,e*.36,0,0,.09,.14,.12,'#e8ecff',.02);
+draw(CIL,Sc(RZ(T(B,e*.47,gol?.72:.14,.08),gol?e*2.7:e*.25),.1,.3,.1),roupa,.025)}
+p_(CUBO,0,.37,0,.74,.06,.1,'#e8ecff');p_(ESF,0,-.15,.29,.07,(gol||Math.sin(now/90+i*3)>.4)?.055:.018,.03,'#5a1620')});
+bloco_(0,y+.55,z+.62,5.6,.75,.14,'#ffd23f');
+for(const x of[-1.25,1.25]){bloco_(x,y+1.02,z+.55,.06,.24,.06,'#101016');draw(ESF,Sc(T(I(),x,y+1.19,z+.55),.11,.13,.11),'#33384f',.02)}}
 function desenhar(dt){gl.clearColor(.024,.038,.11,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);camera(dt);cenario();
 if(sombras){gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.depthMask(false);
 u1('borda',0);u1('luz',0);u1('usaTex',0);gl.uniform4f(L.cor,.02,.01,.05,.34);projetando=true;
 jogador(juiz);for(const p of players)if(!p.fora&&!(rep?!rep.fase&&p==rep.autor:!intro&&camModo==3&&p==ctrl))jogador(p);
 projetando=false;gl.depthMask(true);gl.disable(gl.STENCIL_TEST)}
-juiz.cartao=falta?juiz.cartao:'';jogador(juiz);lateralQuadra();for(const p of players)if(!p.fora&&!(rep?!rep.fase&&p==rep.autor:!intro&&camModo==3&&p==ctrl))jogador(p);bolaDesenha();if(festa&&festa.t>2.8){const c=festa.cap;trofeu((c.x-W/2)/U,3.05+Math.sin(festa.t*5)*.08,(c.y-H/2)/U+.1)}
+juiz.cartao=falta?juiz.cartao:'';jogador(juiz);lateralQuadra();cabine();for(const p of players)if(!p.fora&&!(rep?!rep.fase&&p==rep.autor:!intro&&camModo==3&&p==ctrl))jogador(p);bolaDesenha();if(festa&&festa.t>2.8){const c=festa.cap;trofeu((c.x-W/2)/U,3.05+Math.sin(festa.t*5)*.08,(c.y-H/2)/U+.1)}
 for(const q of parts){q.l-=dt;q.k=q.k||.035+Math.random()*.065;const f=Math.exp(-(q.po?3:1.1)*dt);q.vx*=f;q.vz*=f;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.vy-=(q.po?1:16)*dt;if(q.y<q.k){q.y=q.k;q.vy=Math.abs(q.vy)*.3;q.vx*=.7;q.vz*=.7}const v=clamp(q.l*2.2,0,1);
 if(q.po){const r=q.k*(5-q.l*5);draw(ESF,Sc(T(I(),q.x,q.y,q.z),r,r*.6,r),q.c,0,0,.3*v)}else{const r=q.k*(.4+.6*v);draw(ESF,Sc(T(I(),q.x,q.y,q.z),r,r,r),q.c,0,1,v)}}parts=parts.filter(q=>q.l>0);
 traves(dt);interface_(dt)}
@@ -1149,7 +1167,7 @@ function monta(){const i=car.idade,k=clamp((i-5)/13,0,1),velho=i>=41;Object.assi
 const jog0=jogador;jogador=function(p,sc){if(window.emCarreira&&p.t==0&&p.i==4&&p.com&&car?.v?.comem)p.com.tipo=car.v.comem;jog0(p,sc)};
 const pv=()=>f.querySelector('#cprev');
 const desenharJogo=desenhar;
-desenhar=function(dt){const c=pv();if(f.hidden||!c||!car)return desenharJogo(dt);
+desenhar=function(dt){const c=pv();if(f.hidden||!c||!car)return $('menu').style.display!='none'&&!intro?void 0:desenharJogo(dt);
 const e=Math.min(1,cv.width/440,cv.height/520),w=Math.round(440*e),a=Math.round(520*e);if(c.width!=w){c.width=w;c.height=a}
 gl.viewport(0,0,w,a);gl.clearColor(.03,.16,.11,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 const F=1/Math.tan(.55/2),V=T(I(),0,-1.55,-7.2);VP=mul(new Float32Array([F*520/440,0,0,0,0,F,0,0,0,0,-1.002,-1,0,0,-.5,0]),RX(V,0));
@@ -1813,3 +1831,4 @@ if((auto||p.t)&&!troca&&p.eng<25&&ball.owner!=p&&r&&energia(r)>60)comecaTroca(p)
 const sub_=substitui;substitui=function(){const v=falta?.vit,novo=falta&&!falta.trocado;sub_();if(v&&novo)v.eng=100};
 })();
 </script>
+<style>#menu>#ir{position:sticky;bottom:0;z-index:5;flex:0 0 auto;min-height:48px;touch-action:manipulation}#menu button,#menu select{touch-action:manipulation}</style>
