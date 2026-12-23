@@ -1016,7 +1016,7 @@ $('ocria').onclick=cria;
 function entra(co){liga();if(!peer||co.length!=6||co==eu)return;sala=[];$('ojoga').hidden=true;const vai=()=>{host=peer.connect(ID(co));host.on('open',()=>host.send({t:'entrar',n:nome}));host.on('data',d=>recebe(host,d));host.on('close',()=>{st('A sala fechou.');sai_()})};peer.open?vai():peer.once('open',vai)}
 $('oentra').onclick=()=>entra(cod($('ocod').value));
 function sai_(){if(window.net){window.net=null;window.manda=null;rodando=false;$('menu').style.display=''}host=null;mostra([])}
-function comeca(m){placar=[0,0];meu=m.meu;rival=m.rival;quadraN=m.quadra;pintaQuadra();uniformes();modo=0;jogar();intro=null;camModo=0;rep=null;ctrl=players[m.eu];$('jogo').classList.remove('cine');q.hidden=true}
+function comeca(m){placar=[0,0];meu=m.meu;rival=m.rival;quadraN=m.quadra;pintaQuadra();uniformes();modo=0;jogar();if(intro)$('pular').onclick();camModo=0;rep=null;ctrl=players[m.eu];$('jogo').classList.remove('cine');q.hidden=true}
 $('ojoga').onclick=()=>{if(!sala.length)return;const de={},base={t:'vai',meu,rival,quadra:quadraN};window.net={host:true,eu:SLOT[0],de,ent:{}};window.manda=a=>pen?(penAct(SLOT[0],a),true):false;comeca({...base,eu:SLOT[0]});
 sala.forEach((j,i)=>{if(!i)return;de[SLOT[i]]=j.k;j.k.send({...base,eu:SLOT[i]})});sala.forEach((j,i)=>players[SLOT[i]].nome=j.n)};
 const CH=CP.concat('dx','dy','stam','cd','tr','trTipo','trLado','lam','bike','fora','truque','nome');
@@ -1057,4 +1057,18 @@ if(n.host){const s={t:'s',p:players.map(p=>CH.map(k=>p[k])),b:CB.map(k=>ball[k])
 else if(host&&host.open){let x=joy.x+(keys.r?1:0)-(keys.l?1:0),y=joy.y+(keys.d?1:0)-(keys.u?1:0);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}host.send({t:'ent',x,y,run:!!keys.run})}},50);
 setTimeout(liga,1500);
 })();
+</script>
+<style>#menu #bon{position:static!important;flex-shrink:0;width:min(280px,80%);min-height:48px;margin:8px auto;font-size:17px}</style>
+<script>$('ir').after($('bon'));</script>
+<style>#on #abas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}#on #abas button{background:#050a26!important;box-shadow:none!important;border:2px solid #5a6cd0!important;padding:0 4px}
+#on #abas button[aria-pressed=true]{background:#ffd23f!important;color:#111;border-color:#ffd23f!important}#on .card[hidden]{display:none}</style>
+<script>
+/* ===== abas do menu online ===== */
+(()=>{const q=$('on'),c=[...q.querySelectorAll('.card')],d=document.createElement('div');d.id='abas';
+const ordem=[[1,'🏟️ SALA'],[2,'👥 AMIGOS'],[0,'👤 PERFIL']];
+const abre=n=>{c.forEach((x,i)=>x.hidden=i!=n);[...d.children].forEach((b,i)=>b.setAttribute('aria-pressed',ordem[i][0]==n))};
+for(const[n,t]of ordem){const b=document.createElement('button');b.textContent=t;b.onclick=()=>abre(n);d.append(b)}
+c[0].before(d);abre(1);
+/* convite aceito: volta para a aba da sala */
+$('conv').addEventListener('click',()=>{if(!q.hidden)abre(1)})})();
 </script>
