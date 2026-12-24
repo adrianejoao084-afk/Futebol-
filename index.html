@@ -965,7 +965,9 @@ document.querySelectorAll('.seta').forEach(b=>b.onclick=()=>{const e=$(b.dataset
 /* tela de escolha do modo, aberta pelo botão JOGAR */
 const jogar=$('ir').onclick,tela=document.createElement('div');tela.id='escolha';tela.hidden=true;
 tela.innerHTML='<h2>ESCOLHA O MODO</h2>'+[['amistoso','AMISTOSO','Partida rápida'],['liga','LIGA','Pontos corridos'],['brasileirao','🇧🇷 BRASILEIRÃO','Clubes do Brasil · G4 e Z4'],['amigavel','AMIGÁVEL','Jogo leve, no fácil'],['copa','CAMPEONATO','Mata-mata pela taça'],['mundo','🌍 COPA DO MUNDO','16 seleções · grupos e mata-mata']].map(m=>'<button data-k="'+m[0]+'"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>').join('')+'<button id="carreira"><b>⭐ MODO CARREIRA</b><small>Da rua à Copa de 2030</small></button><button id="online"><b>🌐 MODO ONLINE</b><small>🚧 Em construção · espie</small></button>'+'<button id="treinar"><b>🎯 MODO TREINO</b><small>Campo livre para treinar</small></button><button data-k="voltar">VOLTAR</button>';$('jogo').appendChild(tela);
-$('ir').onclick=()=>{if(copa&&!copa.fim){if(modo==1&&copa.mundo)return painelCopa(jogar);if(modo==2&&copa.br)painelBR(jogar);else jogar()}else tela.hidden=false};
+const segue=document.createElement('button');segue.innerHTML='<b>▶ CONTINUAR TORNEIO</b><small>De onde você parou</small>';tela.querySelector('h2').after(segue);
+segue.onclick=e=>{e.stopPropagation();tela.hidden=true;if(modo==1&&copa.mundo)painelCopa(jogar);else if(modo==2&&copa.br)painelBR(jogar);else jogar()};
+$('ir').onclick=()=>{segue.hidden=!(modo&&copa&&!copa.fim);tela.hidden=false};
 /* ===== COPA DO MUNDO ===== */
 const sorteio=()=>Math.random()*4|0,FASEM=['GRUPOS · JOGO 1','GRUPOS · JOGO 2','GRUPOS · JOGO 3','QUARTAS DE FINAL','SEMIFINAL','FINAL'];
 const SEL0=TIMES.findIndex(t=>t.sel);
@@ -1739,7 +1741,7 @@ d.addEventListener('pointerup',e=>{if(e.target.closest('button'))setTimeout(()=>
 let o={res:2,part:2,slow:1,fis:1,cont:0,cor:0};try{Object.assign(o,JSON.parse(localStorage.getItem('futsal-fx')))}catch(e){}
 const OP=[['res','🖥️ RESOLUÇÃO',['BAIXA','MÉDIA','ALTA']],['part','✨ PARTÍCULAS',['DESLIGADAS','NORMAIS','MUITAS']],['slow','🎬 REPLAY',['NORMAL','CÂMERA LENTA','SUPER LENTA']],['fis','⚽ FÍSICA DA BOLA',['SIMPLES','REALISTA']],['cont','✏️ CONTORNO ANIME',['NÃO','SIM']],['cor','🎨 CORES',['ANIME','NATURAL','CINEMA']]];
 const T=$('config'),ok=T.querySelector('.ok'),est=document.createElement('style');document.head.append(est);
-function poe(){escala=[.8,1.25,2][o.res];contorno=!!o.cont;resize();est.textContent='#jogo canvas:not(#cprev){filter:'+['none','none','saturate(.9) contrast(1.18) sepia(.12)'][o.cor]+'!important}';
+function poe(){escala=[.8,1.5,3][o.res];contorno=!!o.cont;resize();est.textContent='#jogo canvas:not(#cprev){filter:'+['none','none','saturate(.9) contrast(1.18) sepia(.12)'][o.cor]+'!important}';
 for(const[k,n,v]of OP)$('fx-'+k).textContent=n+': '+v[o[k]];try{localStorage.setItem('futsal-fx',JSON.stringify(o))}catch(e){}}
 for(const[k,n,v]of OP){const b=document.createElement('button');b.id='fx-'+k;b.onclick=()=>{o[k]=(o[k]+1)%v.length;poe()};T.insertBefore(b,ok)}
 poe();
