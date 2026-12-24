@@ -583,7 +583,7 @@ let multidao;
 function ligaTorcida(){if(!ac||multidao)return;const n=ac.sampleRate*3,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<n;i++){y=.86*y+.14*(Math.random()*2-1);d[i]=y*2.6}
 const src=ac.createBufferSource(),f=ac.createBiquadFilter();multidao=ac.createGain();src.buffer=b;src.loop=true;f.type='bandpass';f.frequency.value=800;f.Q.value=.6;multidao.gain.value=0;src.connect(f).connect(multidao).connect(ac.destination);src.start()}
 let batida=0,compasso=0;
-function somTorcida(dt){torc=Math.max(0,torc-dt*.28);if(multidao&&rodando&&!rep&&now-batida>320){batida=now;if([1,0,1,0,1,1,1,0][compasso++%8])som(95,.14,'sine',.06+torc*.05,55)}if(falando&&now-falaT>7000)falando=false;if(!multidao)return;const coro=Math.sin(now/230)>.2?.03:0;multidao.gain.setTargetAtTime((rodando||pen||intro?.17+coro*2+torc*.8:.04)*(falando?.6:1),ac.currentTime,.12);
+function somTorcida(dt){torc=Math.max(0,torc-dt*.28);if(multidao&&rodando&&!rep&&now-batida>320){batida=now;if([1,0,1,0,1,1,1,0][compasso++%8])som(95,.14,'sine',.06+torc*.05,55)}if(falando&&now-falaT>7000)falando=false;if(!multidao)return;const coro=Math.sin(now/230)>.2?.03:0;multidao.gain.setTargetAtTime((rodando||pen||intro?.17+coro*2+torc*.8:0)*(falando?.6:1),ac.currentTime,.12);
 if(rodando&&!rep&&ball.owner&&ball.owner!=dona){dona=ball.owner;if(!falando&&now-falaNome>2200){falaNome=now;narra(sobre(dona)+'!',true)}}}
 function grito(){torc=1;for(let i=0;i<9;i++)setTimeout(()=>som(rnd(260,520),rnd(.6,1.4),'sawtooth',.018,rnd(400,760)),i*70)}
 /* ===== partida ===== */
@@ -614,8 +614,8 @@ function solta(p,vx,vy,vz){ball.last=p;ball.owner=null;ball.vx=vx;ball.vy=vy;bal
 function chutar(p,pow,ax,ay){const gx=p.t?0:W,sup=p.awk>0;let tx=gx,ty=H/2+clamp(ay,-1,1)*GW*.42+rnd(-30,30)*(1.3-pow*.5);if(ax*(p.t?-1:1)<-.3){tx=p.x+ax*300;ty=p.y+ay*300}
 if(p===ctrl&&!p.t&&!(p.bike>0)){const tem=Math.hypot(ax,ay)>.25,ux=tem?ax:p.dx,uy=tem?ay:p.dy,l=Math.hypot(ux,uy)||1;tx=p.x+ux/l*600;ty=p.y+uy/l*600}
 const d=Math.hypot(tx-p.x,ty-p.y)||1,v=sup?1550:760+pow*620;p.forca=sup?1.2:pow;solta(p,(tx-p.x)/d*v,(ty-p.y)/d*v,sup?170:50+pow*pow*330);if(sup){ball.super=1.2;p.awk=0;shake=.45;fala('CHUTE DESPERTADO!')}else if(pow>.7)shake=.2;if(!p.t)enche(.12);torc=Math.max(torc,.6);falaNome=now;narra('Bateu, '+sobre(p)+'!',true);burst(p.x,p.y,'#ffd23f',pow>.7?22:6);som(160,.2,'triangle',.3,45)}
-function alvo(p,ax,ay,fundo){let best,sc=-1e9;const dir=p.t?-1:1;for(const q of players){if(q.t!=p.t||q==p||q.gk||q.fora)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;let livre=200;for(const o of players)if(o.t!=p.t&&!o.fora){const k=clamp(((o.x-p.x)*dx+(o.y-p.y)*dy)/(d*d),0,1);livre=Math.min(livre,Math.hypot(o.x-p.x-dx*k,o.y-p.y-dy*k))}const v=(dx*ax+dy*ay)/d*260+Math.min(livre,90)*2-d*.25+dx*dir*(fundo?.8:.15);if(v>sc){sc=v;best=q}}return best}
-function tocar(p,q,fundo){if(!q)return;const dir=p.t?-1:1,ex=fundo?dir*150:q.vx*.3,ey=fundo?q.vy*.4:q.vy*.3,tx=clamp(q.x+ex,30,W-30),ty=clamp(q.y+ey,30,H-30),d=Math.hypot(tx-p.x,ty-p.y)||1,v=clamp(d*1.5+260,380,950);solta(p,(tx-p.x)/d*v,(ty-p.y)/d*v,30);ball.para={q,x:tx,y:ty,t:1.2};if(!p.t){ctrl=q;trocaT=.8;enche(.06)}som(300,.09,'triangle',.18,120)}
+function alvo(p,ax,ay,fundo){let best,sc=-1e9;const dir=p.t?-1:1;for(const q of players){if(q.t!=p.t||q==p||q.gk||q.fora)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;let livre=200;for(const o of players)if(o.t!=p.t&&!o.fora){const k=clamp(((o.x-p.x)*dx+(o.y-p.y)*dy)/(d*d),0,1);livre=Math.min(livre,Math.hypot(o.x-p.x-dx*k,o.y-p.y-dy*k))}const meu=!p.t,tu=meu&&p==ctrl,v=(dx*ax+dy*ay)/d*(tu?520:meu?150:260)+Math.min(livre,90)*(meu?3:2)-(meu&&!tu&&livre<45?450:0)-d*.25+dx*dir*(fundo?.8:.15);if(v>sc){sc=v;best=q}}return best}
+function tocar(p,q,fundo){if(!q)return;const dir=p.t?-1:1,ex=fundo?dir*150:q.vx*.3,ey=fundo?q.vy*.4:q.vy*.3,voo=clamp(Math.hypot(q.x-p.x,q.y-p.y)/700,.15,.55),tx=clamp(q.x+(p.t||fundo?ex:q.vx*voo),30,W-30),ty=clamp(q.y+(p.t?ey:q.vy*(fundo?voo*.8:voo)),30,H-30),d=Math.hypot(tx-p.x,ty-p.y)||1,v=clamp(d*1.5+260,380,950);solta(p,(tx-p.x)/d*v,(ty-p.y)/d*v,30);ball.para={q,x:tx,y:ty,t:1.2};if(!p.t){ctrl=q;trocaT=.8;enche(.06)}som(300,.09,'triangle',.18,120)}
 function passe(){if(!pode())return;if(ball.owner==ctrl)tocar(ctrl,alvo(ctrl,...mira()));else{ctrl=players.slice(1,5).filter(p=>p!=ctrl&&!p.fora).sort((a,b)=>dist(a,ball)-dist(b,ball))[0]||ctrl;trocaT=1}}
 function enfiada(){if(pode()&&ball.owner==ctrl){tocar(ctrl,alvo(ctrl,...mira(),true),true)}}
 function drible(tipo){if(cob||!pode()||ball.owner!=ctrl||ctrl.cd>0||ctrl.stam<.12)return;const d=camModo==3?[0,0]:[inp.x,inp.y];faz(ctrl,tipo,...d)}
@@ -1139,7 +1139,7 @@ let t=0;
 b.onclick=()=>{if(!t){b.textContent='SAIR? TOQUE DE NOVO';t=setTimeout(()=>{t=0;b.textContent='☰ MENU'},2500);return}
 clearTimeout(t);t=0;b.textContent='☰ MENU';
 if(resultado){fimFesta();return}
-rodando=false;pen=intro=rep=festa=falta=saiu=cob=null;msg='';pausa=0;seguir=0;inp.charge=-1;juiz.cartao='';for(const k in keys)keys[k]=false;
+rodando=false;try{vozes.cancel()}catch(e){}falando=false;pen=intro=rep=festa=falta=saiu=cob=null;msg='';pausa=0;seguir=0;inp.charge=-1;juiz.cartao='';for(const k in keys)keys[k]=false;
 $('jogo').classList.remove('cine','abre','pen','penc');$('pular').hidden=true;$('bc').textContent='CHUTE';$('tit').textContent='FUTSAL DE ANIME';if(!modo)$('sub').textContent=titulo();$('ir').textContent='JOGAR';$('menu').style.display='flex'};
 })();
 </script>
@@ -2123,7 +2123,7 @@ const gx=s*(HX+1.7),gz=HZ-1;cx(gx,.3,gz,.35,.6,.4,'#ff8a1f');bola(gx,.8,gz,.2,'#
 const z=-HZ-2.4;cx(0,3.3,z,4.4,1,.15,'#10142b');for(const s of[-1,1]){cx(s*2,1.4,z,.12,2.8,.12,'#59618a');for(let i=0;i<Math.min(placar[s<0?0:1],8);i++)cx(s*(.3+i*.22),3.3,z+.12,.14,.5,.04,kit[s<0?0:1].c,0)}
 }})();
 /* ===== detalhes do modo carreira: missões, nota, estatísticas e diário ===== */
-(()=>{const hud=document.createElement('div');hud.style.cssText='position:absolute;left:8px;top:70px;z-index:4;pointer-events:none;font:700 11px/1.5 Nunito,sans-serif;color:#fff;background:#0009;border-radius:8px;padding:5px 8px;white-space:pre';hud.hidden=true;$('jogo').append(hud);
+(()=>{const hud=document.createElement('div');hud.style.cssText='position:absolute;left:8px;top:70px;z-index:4;pointer-events:none;font:700 11px/1.5 Nunito,sans-serif;color:#fff;background:#0009;border-radius:8px;padding:5px 8px;white-space:pre';hud.hidden=true;$('jogo').append(hud);setInterval(()=>{if(!rodando||$('menu').style.display!=='none')hud.hidden=true},200);
 const CH='futsal-diario';let ref,E,prox=0;
 const ler=()=>{try{return JSON.parse(localStorage.getItem(CH))||[]}catch(e){return[]}};
 const eu=()=>players.find(p=>p.t==0&&p.i==4);
