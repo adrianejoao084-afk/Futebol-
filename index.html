@@ -650,9 +650,11 @@ let tx=linha;if(!o&&Math.abs(ball.x-own)<150&&Math.abs(ball.y-H/2)<170){tx=ball.
 if(o==p&&p.drib<=0){p.think-=dt;const dg=Math.hypot(gx-p.x,H/2-p.y),perto=players.filter(q=>q.t!=p.t&&!q.fora&&dist(p,q)<75&&(q.x-p.x)*dir>-20);
 if(p.think<=0){const esperto=!p.t||nivel>0;p.think=[.5,.28,.16][nivel];
 const gol=players.find(q=>q.t!=p.t&&q.gk),canto=gol&&gol.y>H/2?-.85:.85,livre=caminho(p,gx,H/2+canto*GW*.42);
-const eu=window.emCarreira&&!p.t&&window.euCarreira;if(eu&&eu!=p&&dg>230){if(euLivre(p,eu)){tocar(p,eu);return}
-if(folga(0,eu.x,eu.y)<=70){const outro=players.filter(q=>q.t==0&&q!=p&&q!=eu&&!q.gk&&euLivre(p,q)).sort((a,b)=>b.x-a.x)[0];if(outro){tocar(p,outro);return}}}
-if(dg<430&&(esperto&&livre>40||dg<230)&&Math.random()<[.4,.75,.92][nivel]){chutar(p,clamp(dg/450+.25,.45,.95),dir,canto);return}
+const eu=window.emCarreira&&!p.t&&window.euCarreira;if(eu&&eu!=p&&dg>200){if(euLivre(p,eu)){tocar(p,eu);return}
+{const outro=players.filter(q=>q.t==0&&q!=p&&q!=eu&&!q.gk&&euLivre(p,q)).sort((a,b)=>b.x-a.x)[0];if(outro){tocar(p,outro);return}}}
+/* seu time parte pra cima: dribla o marcador e finaliza */
+if(!p.t&&perto.length&&dg>200&&p.cd<=0&&Math.random()<.6){faz(p,['pedalada','caneta','chapeu','corte'][Math.random()*4|0],0,0);return}
+if(dg<(p.t?430:500)&&(esperto&&livre>(p.t?40:25)||dg<(p.t?230:300))&&Math.random()<(p.t?[.4,.75,.92][nivel]:.95)){chutar(p,clamp(dg/450+(p.t?.25:.35),.45,.95),dir,canto);return}
 if(p.t&&Math.random()<(perto.length?[.55,.75,.9]:[.2,.3,.4])[nivel]){const q=alvo(p,dir,0);if(q&&caminho(p,q.x,q.y)>[18,24,30][nivel]){tocar(p,q);return}}
 if(perto.length){const q=alvo(p,dir,0);if(q&&caminho(p,q.x,q.y)>[20,35,45][nivel]&&Math.random()<[.4,.75,.9][nivel]){tocar(p,q);return}
 if(p.cd<=0&&Math.random()<[.15,.3,.45][nivel]){faz(p,['pedalada','caneta','chapeu','corte'][Math.random()*4|0],0,0);return}}
